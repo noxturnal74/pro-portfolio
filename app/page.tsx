@@ -19,9 +19,15 @@ interface Package {
 }
 
 export default function ProPortfolioPage() {
-  const [selectedPackage, setSelectedPackage] = useState<string | null>('Premium')
+  const [selectedPackage, setSelectedPackage] = useState<string>('Premium')
   const [showBookingModal, setShowBookingModal] = useState(false)
+  const [bookingStep, setBookingStep] = useState<'form' | 'success'>('form')
   const [favorites, setFavorites] = useState<number[]>([1, 3])
+  
+  // Booking Form State
+  const [clientName, setClientName] = useState('')
+  const [clientEmail, setClientEmail] = useState('')
+  const [bookingDate, setBookingDate] = useState('')
 
   const works: Work[] = [
     { id: 1, category: 'Wedding', title: 'Johnson & Smith Ceremony', image: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=600&auto=format&fit=crop&q=80', location: 'Napa Valley, CA' },
@@ -42,8 +48,21 @@ export default function ProPortfolioPage() {
     setFavorites(prev => prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id])
   }
 
-  const handleBookPackage = () => {
+  const handleBookClick = () => {
     setShowBookingModal(true)
+    setBookingStep('form')
+  }
+
+  const handleBookingSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    setBookingStep('success')
+  }
+
+  const handleCloseBooking = () => {
+    setShowBookingModal(false)
+    setClientName('')
+    setClientEmail('')
+    setBookingDate('')
   }
 
   return (
@@ -66,7 +85,7 @@ export default function ProPortfolioPage() {
             ))}
           </div>
           <button 
-            onClick={handleBookPackage}
+            onClick={handleBookClick}
             className="bg-[#D4AF37] text-black px-5 py-2.5 rounded-xl text-sm font-bold hover:bg-[#AA7C11] active:scale-95 transition-all shadow-md shadow-yellow-600/10"
           >
             Book Now
@@ -77,8 +96,8 @@ export default function ProPortfolioPage() {
       {/* Hero Section */}
       <section className="pt-32 pb-16 px-4">
         <div className="max-w-6xl mx-auto text-center py-12 space-y-4">
-          <div className="inline-flex items-center gap-1.5 bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/35 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest">
-            <Award size={14} /> Award-Winning Photographer
+          <div className="inline-block bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/35 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest">
+            <Award size={14} className="inline mr-1" /> Award-Winning Photographer
           </div>
           <h2 className="text-5xl md:text-7xl font-black mb-6 leading-tight text-white tracking-tight">
             Capturing Life's <br />
@@ -196,7 +215,7 @@ export default function ProPortfolioPage() {
                 <button 
                   onClick={(e) => {
                     e.stopPropagation()
-                    handleBookPackage()
+                    handleBookClick()
                   }}
                   className={`w-full py-3.5 rounded-2xl font-bold transition-all shadow-md active:scale-95 mt-6 ${
                     selectedPackage === pkg.name 
@@ -217,29 +236,85 @@ export default function ProPortfolioPage() {
         <p>? 2026 James Mitchell Photography. All Rights Reserved. Designed with Premium Gold & Dark Aesthetic.</p>
       </footer>
 
-      {/* Booking Modal */}
+      {/* Interactive Booking Modal */}
       {showBookingModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="bg-[#121216] border border-gray-800/80 rounded-3xl p-6 w-full max-w-md shadow-2xl relative space-y-4 text-center">
+          <div className="bg-[#121216] border border-gray-850 rounded-3xl p-6 w-full max-w-md shadow-2xl relative space-y-4">
             <button 
-              onClick={() => setShowBookingModal(false)}
+              onClick={handleCloseBooking}
               className="absolute top-4 right-4 p-2 bg-gray-900 rounded-full text-gray-400 hover:text-white"
             >
               <X size={18} />
             </button>
-            <div className="w-16 h-16 rounded-full bg-[#D4AF37]/10 flex items-center justify-center text-[#D4AF37] mx-auto">
-              <ShieldCheck size={32} />
-            </div>
-            <h3 className="text-xl font-bold text-white">Request Sent!</h3>
-            <p className="text-xs text-gray-400 leading-relaxed">
-              We have received your booking interest for the <span className="text-[#D4AF37] font-bold">{selectedPackage}</span> package. Our studio representative will contact you within 24 hours.
-            </p>
-            <button 
-              onClick={() => setShowBookingModal(false)}
-              className="w-full bg-[#D4AF37] hover:bg-[#AA7C11] text-black font-bold py-3.5 rounded-2xl transition-all shadow-md active:scale-95"
-            >
-              Okay, Thanks!
-            </button>
+            
+            {bookingStep === 'form' ? (
+              <form onSubmit={handleBookingSubmit} className="space-y-4">
+                <div className="flex items-center gap-2 text-[#D4AF37] border-b border-gray-800 pb-3">
+                  <Camera size={22} />
+                  <h3 className="text-lg font-bold text-white">Book {selectedPackage} Package</h3>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Full Name</label>
+                    <input 
+                      type="text" 
+                      value={clientName}
+                      onChange={e => setClientName(e.target.value)}
+                      placeholder="Jane Doe"
+                      className="w-full p-3.5 rounded-xl bg-gray-900 border border-gray-800 text-sm focus:outline-none focus:ring-1 focus:ring-[#D4AF37]"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Email Address</label>
+                    <input 
+                      type="email" 
+                      value={clientEmail}
+                      onChange={e => setClientEmail(e.target.value)}
+                      placeholder="jane@example.com"
+                      className="w-full p-3.5 rounded-xl bg-gray-900 border border-gray-800 text-sm focus:outline-none focus:ring-1 focus:ring-[#D4AF37]"
+                      required
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Preferred Date</label>
+                    <input 
+                      type="date" 
+                      value={bookingDate}
+                      onChange={e => setBookingDate(e.target.value)}
+                      className="w-full p-3.5 rounded-xl bg-gray-900 border border-gray-800 text-sm focus:outline-none focus:ring-1 focus:ring-[#D4AF37] text-gray-300"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button 
+                  type="submit" 
+                  className="w-full bg-[#D4AF37] hover:bg-[#AA7C11] text-black font-bold py-4 rounded-xl transition-all shadow-md active:scale-95 mt-4"
+                >
+                  Send Booking Request
+                </button>
+              </form>
+            ) : (
+              <div className="text-center space-y-4 py-4">
+                <div className="w-16 h-16 rounded-full bg-green-950/20 text-[#D4AF37] border border-yellow-900/30 flex items-center justify-center mx-auto">
+                  <ShieldCheck size={32} />
+                </div>
+                <h3 className="text-xl font-bold text-white">Booking Request Sent</h3>
+                <p className="text-xs text-gray-400 leading-relaxed">
+                  Thank you, <span className="font-bold text-white">{clientName}</span>. We have sent a confirmation email to <span className="font-bold text-white">{clientEmail}</span>. James will review the date <span className="font-bold text-white">{bookingDate}</span> and contact you shortly.
+                </p>
+                <button 
+                  onClick={handleCloseBooking}
+                  className="w-full bg-[#D4AF37] hover:bg-[#AA7C11] text-black font-bold py-3.5 rounded-2xl transition-all shadow-md active:scale-95"
+                >
+                  Return to Portfolio
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
